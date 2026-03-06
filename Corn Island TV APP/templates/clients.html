@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0"><i class="bi bi-people-fill me-2"></i>Clientes</h4>
+    <a href="/clients/add" class="btn btn-success"><i class="bi bi-person-plus-fill me-1"></i>Nuevo Cliente</a>
+</div>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Buscar por nombre...">
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">-- Estado --</option>
+                    <option value="Activo" {% if status=='Activo' %}selected{% endif %}>Activo</option>
+                    <option value="Cortado" {% if status=='Cortado' %}selected{% endif %}>Cortado</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="barrio" class="form-select">
+                    <option value="">-- Barrio --</option>
+                    {% for b in barrios %}
+                    <option value="{{ b.id }}" {% if barrio_id|string == b.id|string %}selected{% endif %}>{{ b.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-primary w-100" type="submit"><i class="bi bi-search"></i> Buscar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-primary">
+                <tr>
+                    <th>#</th>
+                    <th>Nombre</th>
+                    <th>Dirección</th>
+                    <th>Barrio</th>
+                    <th>Teléfono</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for c in clients %}
+            <tr>
+                <td>{{ c.id }}</td>
+                <td><a href="/clients/{{ c.id }}" class="fw-semibold text-decoration-none">{{ c.name }}</a></td>
+                <td>{{ c.address }}</td>
+                <td>{{ c.neighborhood.name if c.neighborhood else '-' }}</td>
+                <td>{{ c.phone or '-' }}</td>
+                <td>
+                    {% if c.status == 'Activo' %}
+                        <span class="badge bg-success">Activo</span>
+                    {% else %}
+                        <span class="badge bg-danger">Cortado</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="/clients/{{ c.id }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
+                    <a href="/clients/{{ c.id }}/edit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="text-center text-muted py-4">No se encontraron clientes</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+<p class="text-muted small mt-2">Total: {{ clients|length }} cliente(s)</p>
+{% endblock %}

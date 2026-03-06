@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block content %}
+<h4 class="fw-bold mb-4"><i class="bi bi-speedometer2 me-2"></i>Panel de Control</h4>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm p-3 stat-card border-success text-center">
+            <div class="text-success fw-bold fs-5"><i class="bi bi-person-check-fill"></i></div>
+            <div class="display-6 fw-bold text-success">{{ activos }}</div>
+            <small class="text-muted">Activos</small>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm p-3 stat-card border-danger text-center">
+            <div class="text-danger fw-bold fs-5"><i class="bi bi-person-x-fill"></i></div>
+            <div class="display-6 fw-bold text-danger">{{ cortados }}</div>
+            <small class="text-muted">Cortados</small>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm p-3 stat-card border-primary text-center">
+            <div class="text-primary fw-bold fs-5"><i class="bi bi-people-fill"></i></div>
+            <div class="display-6 fw-bold text-primary">{{ total }}</div>
+            <small class="text-muted">Total Clientes</small>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm p-3 stat-card border-warning text-center">
+            <div class="text-warning fw-bold fs-5"><i class="bi bi-cash-stack"></i></div>
+            <div class="display-6 fw-bold text-warning">{{ pagos_mes }}</div>
+            <small class="text-muted">Pagos este mes</small>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <a href="/clients/add" class="btn btn-success btn-lg w-100 p-3 shadow-sm">
+            <i class="bi bi-person-plus-fill me-2"></i>Agregar Cliente
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a href="/clients" class="btn btn-primary btn-lg w-100 p-3 shadow-sm">
+            <i class="bi bi-people-fill me-2"></i>Ver Clientes
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a href="/export_excel" class="btn btn-success btn-lg w-100 p-3 shadow-sm" style="background:#1d6f42;border-color:#1d6f42">
+            <i class="bi bi-file-earmark-excel-fill me-2"></i>Exportar Excel
+        </a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold"><i class="bi bi-cash-coin me-2 text-success"></i>Últimos Pagos</div>
+            <div class="card-body p-0">
+                <table class="table table-sm table-hover mb-0">
+                    <thead class="table-light"><tr><th>Cliente</th><th>Mes</th><th>Monto</th><th>Fecha</th></tr></thead>
+                    <tbody>
+                    {% for p in recent_payments %}
+                    <tr>
+                        <td><a href="/clients/{{ p.client_id }}">{{ p.client.name }}</a></td>
+                        <td>{{ p.month_paid }}</td>
+                        <td>C$ {{ "%.2f"|format(p.amount) }}</td>
+                        <td>{{ p.date.strftime('%d/%m/%Y') }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="text-center text-muted">Sin pagos recientes</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold"><i class="bi bi-calendar-event me-2 text-info"></i>Últimos Eventos</div>
+            <div class="card-body p-0">
+                <table class="table table-sm table-hover mb-0">
+                    <thead class="table-light"><tr><th>Cliente</th><th>Tipo</th><th>Fecha</th></tr></thead>
+                    <tbody>
+                    {% for e in recent_events %}
+                    <tr>
+                        <td><a href="/clients/{{ e.client_id }}">{{ e.client.name }}</a></td>
+                        <td>
+                            {% if e.event_type == 'Instalacion' %}<span class="badge bg-success">Instalación</span>
+                            {% elif e.event_type == 'Reconexion' %}<span class="badge bg-info">Reconexión</span>
+                            {% elif e.event_type == 'Corte' %}<span class="badge bg-danger">Corte</span>
+                            {% else %}<span class="badge bg-secondary">{{ e.event_type }}</span>{% endif %}
+                        </td>
+                        <td>{{ e.date.strftime('%d/%m/%Y') }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3" class="text-center text-muted">Sin eventos recientes</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex align-items-center mb-3 gap-2">
+    <a href="/clients" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
+    <h4 class="fw-bold mb-0">{{ client.name }}</h4>
+    {% if client.status == 'Activo' %}
+        <span class="badge bg-success fs-6">Activo</span>
+    {% else %}
+        <span class="badge bg-danger fs-6">Cortado</span>
+    {% endif %}
+</div>
+
+<div class="row g-3">
+    <!-- Info Card -->
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-bold"><i class="bi bi-person-fill me-2"></i>Datos del Cliente</div>
+            <div class="card-body">
+                <p><strong>Dirección:</strong> {{ client.address or '-' }}</p>
+                <p><strong>Barrio:</strong> {{ client.neighborhood.name if client.neighborhood else '-' }}</p>
+                <p><strong>Teléfono:</strong> {{ client.phone or '-' }}</p>
+                <p><strong>Estado:</strong>
+                    {% if client.status == 'Activo' %}
+                        <span class="badge bg-success">Activo</span>
+                    {% else %}
+                        <span class="badge bg-danger">Cortado</span>
+                    {% endif %}
+                </p>
+                <p><strong>Notas:</strong> {{ client.notes or '-' }}</p>
+            </div>
+            <div class="card-footer bg-white d-flex flex-column gap-2">
+                <a href="/clients/{{ client.id }}/edit" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-pencil me-1"></i>Editar
+                </a>
+                <a href="/clients/{{ client.id }}/payment" class="btn btn-success btn-sm">
+                    <i class="bi bi-cash-coin me-1"></i>Registrar Pago
+                </a>
+                {% if client.status == 'Activo' %}
+                <form method="POST" action="/clients/{{ client.id }}/cut" class="m-0">
+                    <input type="text" name="notes" class="form-control form-control-sm mb-1" placeholder="Motivo del corte (opcional)">
+                    <button class="btn btn-warning btn-sm w-100" onclick="return confirm('¿Cortar servicio?')">
+                        <i class="bi bi-scissors me-1"></i>Cortar Servicio
+                    </button>
+                </form>
+                {% else %}
+                <form method="POST" action="/clients/{{ client.id }}/reconnect" class="m-0">
+                    <input type="text" name="notes" class="form-control form-control-sm mb-1" placeholder="Notas de reconexión (opcional)">
+                    <button class="btn btn-info btn-sm w-100 text-white">
+                        <i class="bi bi-plug-fill me-1"></i>Reconectar Servicio
+                    </button>
+                </form>
+                {% endif %}
+                <form method="POST" action="/clients/{{ client.id }}/delete" class="m-0">
+                    <button class="btn btn-danger btn-sm w-100" onclick="return confirm('¿Eliminar cliente permanentemente?')">
+                        <i class="bi bi-trash me-1"></i>Eliminar Cliente
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payments -->
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-cash-coin me-2 text-success"></i>Pagos</span>
+                <a href="/clients/{{ client.id }}/payment" class="btn btn-success btn-sm">
+                    <i class="bi bi-plus"></i> Agregar Pago
+                </a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0">
+                    <thead class="table-light">
+                        <tr><th>Mes Pagado</th><th>Monto</th><th>Fecha</th><th>Notas</th></tr>
+                    </thead>
+                    <tbody>
+                    {% for p in payments %}
+                    <tr>
+                        <td>{{ p.month_paid }}</td>
+                        <td>C$ {{ "%.2f"|format(p.amount) }}</td>
+                        <td>{{ p.date.strftime('%d/%m/%Y') }}</td>
+                        <td>{{ p.notes or '' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="text-center text-muted py-3">Sin pagos registrados</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Events -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold"><i class="bi bi-calendar-event me-2 text-info"></i>Historial de Eventos</div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0">
+                    <thead class="table-light">
+                        <tr><th>Tipo</th><th>Fecha</th><th>Notas</th></tr>
+                    </thead>
+                    <tbody>
+                    {% for e in events %}
+                    <tr>
+                        <td>
+                            {% if e.event_type == 'Instalacion' %}<span class="badge bg-success">Instalación</span>
+                            {% elif e.event_type == 'Reconexion' %}<span class="badge bg-info">Reconexión</span>
+                            {% elif e.event_type == 'Corte' %}<span class="badge bg-danger">Corte</span>
+                            {% else %}<span class="badge bg-secondary">{{ e.event_type }}</span>{% endif %}
+                        </td>
+                        <td>{{ e.date.strftime('%d/%m/%Y %H:%M') }}</td>
+                        <td>{{ e.notes or '' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3" class="text-center text-muted py-3">Sin eventos</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

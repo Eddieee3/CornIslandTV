@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<h4 class="fw-bold mb-3"><i class="bi bi-cash-coin me-2"></i>Pagos por Mes</h4>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Mes</label>
+                <input type="month" name="mes" class="form-control" value="{{ mes }}">
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-primary w-100" type="submit"><i class="bi bi-search"></i> Ver</button>
+            </div>
+            <div class="col-md-3 ms-auto text-end">
+                <a href="/export_excel?mes={{ mes }}" class="btn btn-success">
+                    <i class="bi bi-file-earmark-excel-fill me-1"></i>Exportar Excel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span class="fw-bold">Pagos de <strong>{{ mes }}</strong></span>
+        <span class="badge bg-success fs-6">Total: C$ {{ "%.2f"|format(total) }}</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr><th>#</th><th>Cliente</th><th>Barrio</th><th>Monto</th><th>Fecha Pago</th><th>Notas</th></tr>
+            </thead>
+            <tbody>
+            {% for p in pagos %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td><a href="/clients/{{ p.client_id }}">{{ p.client.name }}</a></td>
+                <td>{{ p.client.neighborhood.name if p.client.neighborhood else '-' }}</td>
+                <td>C$ {{ "%.2f"|format(p.amount) }}</td>
+                <td>{{ p.date.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td>{{ p.notes or '' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="text-center text-muted py-4">Sin pagos para este mes</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
